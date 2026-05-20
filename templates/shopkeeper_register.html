@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shopkeeper Register</title>
+</head>
+<body>
+    <h1>Shopkeeper Register</h1>
+
+    <form method="POST">
+        <label>Username:</label><br>
+        <input type="text" name="username" required><br><br>
+
+        <label>Password:</label><br>
+        <input type="password" name="password" required><br><br>
+
+        <label>Shop Name:</label><br>
+        <input type="text" name="shop_name" required><br><br>
+
+        <label>Shop Details:</label><br>
+        <textarea name="shop_details" required></textarea><br><br>
+
+        <label>Location:</label><br>
+        <select name="location" required>
+            <option value="">Select Location</option>
+            <option value="Mysore">Mysore</option>
+            <option value="Bangalore">Bangalore</option>
+            <option value="Mangalore">Mangalore</option>
+            <option value="Hassan">Hassan</option>
+            <option value="Kodagu">Kodagu</option>
+        </select><br><br>
+
+        <button type="submit">Register</button>
+    </form>
+
+    {% if message %}
+        <p>{{ message }}</p>
+    {% endif %}
+
+    <a href="/">Back to Home</a>
+</body>
+</html>

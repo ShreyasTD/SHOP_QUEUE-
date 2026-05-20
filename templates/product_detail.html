@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ product.product_name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="shop-page-body">
+
+    <div class="promo-bar">
+        <div class="promo-track">
+            <span>View product details and ratings</span>
+            <span>Add products to your cart</span>
+            <span>Write reviews after ordering</span>
+            <span>SHOP_QUEUE product detail page</span>
+        </div>
+    </div>
+
+    <div class="store-navbar">
+        <div class="store-logo">SHOP_QUEUE</div>
+        <div class="store-nav-links">
+            <a href="{{ url_for('view_shop_products', shop_id=product.shopkeeper_id) }}">Shop</a>
+            <a href="{{ url_for('cart_page') }}">Cart</a>
+            <a href="{{ url_for('customer_orders') }}">My Orders</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+
+    <div class="store-banner">{{ product.product_name.upper() }}</div>
+
+    <div class="store-container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="store-flash-container">
+                    {% for category, message in messages %}
+                        <div class="flash-box {% if category == 'success' %}flash-success{% else %}flash-error{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="detail-layout">
+            <div class="detail-image-box">
+                {% if product.image_url %}
+                    <img src="{{ product.image_url }}" alt="Product Image" class="detail-image">
+                {% else %}
+                    <div class="no-image-box-store">No Image</div>
+                {% endif %}
+            </div>
+
+            <div class="detail-info-box">
+                <h1 class="detail-title">{{ product.product_name }}</h1>
+                <p class="detail-shop">Shop: {{ product.shop_name }}</p>
+                <p class="detail-shop">{{ product.location }}</p>
+
+                <div class="price-row" style="margin-top: 18px;">
+                    <span class="current-price">₹{{ product.price }}</span>
+                </div>
+
+                <p class="detail-description">{{ product.description }}</p>
+                <p><strong>Stock:</strong> {{ product.stock }}</p>
+                <p><strong>Average Rating:</strong> {{ product.avg_rating }}/5</p>
+                <p><strong>Total Reviews:</strong> {{ product.review_count }}</p>
+
+                <form method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}" style="margin-top: 20px;">
+                    <label class="qty-label-store">Quantity</label>
+                    <input type="number" name="quantity" step="0.1" min="0.1" class="qty-box-store" placeholder="Enter quantity" required>
+
+                    <br><br>
+                    <button type="submit" class="store-primary-btn">Add to Cart</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="center-block" style="margin-bottom: 30px;">
+            <h2 style="margin-bottom: 15px;">Write a Review</h2>
+
+            <form method="POST" action="{{ url_for('add_product_review', shop_id=product.shopkeeper_id, product_id=product.id) }}" enctype="multipart/form-data">
+                <label class="qty-label-store">Rating</label>
+                <select name="rating" class="location-select-store" required>
+                    <option value="">Select Rating</option>
+                    <option value="1">1 - Poor</option>
+                    <option value="2">2 - Fair</option>
+                    <option value="3">3 - Good</option>
+                    <option value="4">4 - Very Good</option>
+                    <option value="5">5 - Excellent</option>
+                </select>
+
+                <br><br>
+
+                <label class="qty-label-store">Review</label>
+                <textarea name="review_text" class="comment-box-store" placeholder="Write your review"></textarea>
+
+                <label class="qty-label-store">Upload Review Image</label>
+                <input type="file" name="review_image" class="location-select-store" accept=".png,.jpg,.jpeg,.webp">
+
+                <br><br>
+                <button type="submit" class="store-secondary-btn">Submit Review</button>
+            </form>
+        </div>
+
+        <h2 style="margin-bottom: 20px;">Customer Reviews</h2>
+
+        <div class="center-block" style="margin-bottom: 30px;">
+    <h2 style="margin-bottom: 15px;">Write a Review</h2>
+
+    {% if can_review_product and not already_reviewed_product %}
+        <form method="POST" action="{{ url_for('add_product_review', shop_id=product.shopkeeper_id, product_id=product.id) }}" enctype="multipart/form-data">
+            <label class="qty-label-store">Rating</label>
+            <select name="rating" class="location-select-store" required>
+                <option value="">Select Rating</option>
+                <option value="1">1 - Poor</option>
+                <option value="2">2 - Fair</option>
+                <option value="3">3 - Good</option>
+                <option value="4">4 - Very Good</option>
+                <option value="5">5 - Excellent</option>
+            </select>
+
+            <br><br>
+
+            <label class="qty-label-store">Review</label>
+            <textarea name="review_text" class="comment-box-store" placeholder="Write your review"></textarea>
+
+            <label class="qty-label-store">Upload Review Image</label>
+            <input type="file" name="review_image" class="location-select-store" accept=".png,.jpg,.jpeg,.webp">
+
+            <br><br>
+            <button type="submit" class="store-secondary-btn">Submit Product Review</button>
+        </form>
+
+    {% elif already_reviewed_product %}
+        <p class="empty-text-store">You have already reviewed this product.</p>
+
+    {% else %}
+        <p class="empty-text-store">You can review this product only after the pickup is completed.</p>
+    {% endif %}
+</div>
+
+        <div class="bottom-links-store">
+            <a href="{{ url_for('view_shop_products', shop_id=product.shopkeeper_id) }}">Back to Shop</a>
+        </div>
+    </div>
+
+</body>
+</html>

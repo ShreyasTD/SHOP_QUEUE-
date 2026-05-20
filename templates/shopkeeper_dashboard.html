@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shopkeeper Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="shop-page-body">
+
+    <div class="promo-bar">
+        <div class="promo-track">
+            <span>Manage products faster</span>
+            <span>Track customer orders easily</span>
+            <span>Update stock and details anytime</span>
+            <span>SHOP_QUEUE shop dashboard</span>
+        </div>
+    </div>
+
+    <div class="store-navbar">
+        <div class="store-logo">SHOP_QUEUE</div>
+        <div class="store-nav-links">
+            <a href="{{ url_for('shopkeeper_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('shopkeeper_orders') }}">Orders</a>
+            <a href="{{ url_for('shopkeeper_reviews') }}">Reviews</a>
+            <a href="{{ url_for('shopkeeper_analytics') }}">Analytics</a>
+            <a href="{{ url_for('shopkeeper_settings') }}">Settings</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+
+    <div class="store-banner">{{ shop_name.upper() }} DASHBOARD</div>
+
+    <div class="store-container">
+        <div class="admin-top-actions">
+            <div class="left-actions">
+                <a href="{{ url_for('add_product') }}" class="store-primary-btn">Add Product</a>
+                <a href="{{ url_for('shopkeeper_orders') }}" class="store-secondary-btn">View Customer Orders</a>
+                <a href="{{ url_for('shopkeeper_reviews') }}" class="store-edit-btn">View Reviews</a>
+            </div>
+            <div class="right-actions">
+                <button class="toolbar-btn">Your Products</button>
+            </div>
+        </div>
+
+        {% if products %}
+            <div class="product-grid-store">
+                {% for product in products %}
+                    <div class="product-card-store">
+                        {% if product.image_url %}
+                            <img src="{{ product.image_url }}" alt="Product Image">
+                        {% else %}
+                            <div class="no-image-box-store">No Image</div>
+                        {% endif %}
+
+                        <div class="product-title">{{ product.product_name }}</div>
+
+                        <div class="price-row">
+                            <span class="current-price">₹{{ product.price }}</span>
+                        </div>
+
+                        <p>{{ product.description }}</p>
+                        <p><strong>Stock:</strong> {{ product.stock }}</p>
+                        <p><strong>Average Rating:</strong> {{ product.avg_rating }}/5</p>
+                        <p><strong>Total Reviews:</strong> {{ product.review_count }}</p>
+
+                        <div class="admin-actions">
+                            <a href="{{ url_for('edit_product', product_id=product.id) }}" class="store-edit-btn">Edit</a>
+                            <a href="{{ url_for('delete_product', product_id=product.id) }}"
+                               class="store-danger-btn"
+                               onclick="return confirm('Are you sure you want to delete this product?')">
+                               Delete
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-text-store">No products added yet.</p>
+        {% endif %}
+    </div>
+
+</body>
+</html>

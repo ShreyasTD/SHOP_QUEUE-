@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Public Products</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="shop-page-body">
+
+    <div class="promo-bar">
+        <div class="promo-track">
+            <span>Browse products from local shops</span>
+            <span>Choose nearby stores and preorder easily</span>
+            <span>Fresh stock updates from shopkeepers</span>
+            <span>SHOP_QUEUE public catalog</span>
+        </div>
+    </div>
+
+    <div class="store-navbar">
+        <div class="store-logo">SHOP_QUEUE</div>
+        <div class="store-nav-links">
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('customer_login') }}">Customer</a>
+            <a href="{{ url_for('shopkeeper_login') }}">Shopkeeper</a>
+        </div>
+    </div>
+
+    <div class="store-banner">PUBLIC PRODUCTS</div>
+
+    <div class="store-container">
+        <form method="GET" action="{{ url_for('public_products') }}" class="store-filter-form">
+            <input
+                type="text"
+                name="search"
+                value="{{ search }}"
+                class="store-search-box"
+                placeholder="Search product name">
+
+            <select name="location" class="toolbar-select">
+                <option value="">All Locations</option>
+                <option value="Mysore" {% if location == "Mysore" %}selected{% endif %}>Mysore</option>
+                <option value="Bangalore" {% if location == "Bangalore" %}selected{% endif %}>Bangalore</option>
+                <option value="Mangalore" {% if location == "Mangalore" %}selected{% endif %}>Mangalore</option>
+                <option value="Hassan" {% if location == "Hassan" %}selected{% endif %}>Hassan</option>
+                <option value="Kodagu" {% if location == "Kodagu" %}selected{% endif %}>Kodagu</option>
+            </select>
+
+            <button type="submit" class="store-primary-btn">Apply</button>
+            <a href="{{ url_for('public_products') }}" class="store-secondary-btn">Clear</a>
+        </form>
+
+        <div class="store-toolbar">
+            <button class="toolbar-btn">All Listed Products</button>
+            <select class="toolbar-select">
+                <option>Latest Products</option>
+            </select>
+        </div>
+
+        {% if products %}
+            <div class="product-grid-store">
+                {% for product in products %}
+                    <div class="product-card-store">
+                        {% if product.image_url %}
+                            <img src="{{ product.image_url }}" alt="Product Image">
+                        {% else %}
+                            <div class="no-image-box-store">No Image</div>
+                        {% endif %}
+
+                        <div class="product-title">{{ product.product_name }}</div>
+
+                        <div class="price-row">
+                            <span class="current-price">₹{{ product.price }}</span>
+                        </div>
+
+                        <p>{{ product.description }}</p>
+                        <p><strong>Stock:</strong> {{ product.stock }}</p>
+                        <p><strong>Shop:</strong> {{ product.shop_name }}</p>
+                        <p><strong>Location:</strong> {{ product.location }}</p>
+                        <p><strong>Average Rating:</strong> {{ product.avg_rating }}/5</p>
+                        <p><strong>Total Reviews:</strong> {{ product.review_count }}</p>
+
+                        <br>
+                        <a href="{{ url_for('public_product_detail', product_id=product.id) }}" class="store-secondary-btn">
+                            View Details & Reviews
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-text-store">No products available for this search/filter.</p>
+        {% endif %}
+    </div>
+
+</body>
+</html>

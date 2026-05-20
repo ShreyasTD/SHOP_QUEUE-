@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ shop.shop_name }} - Products</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="shop-page-body">
+
+    <div class="promo-bar">
+        <div class="promo-track">
+            <span>Preorder faster with SHOP_QUEUE</span>
+            <span>Check ratings before pickup</span>
+            <span>Review products after completed pickup</span>
+            <span>Support local shops smarter</span>
+        </div>
+    </div>
+
+    <div class="store-navbar">
+        <div class="store-logo">SHOP_QUEUE</div>
+        <div class="store-nav-links">
+            <a href="{{ url_for('choose_location') }}">Back to Shops</a>
+            <a href="{{ url_for('public_products') }}">Products</a>
+            <a href="{{ url_for('customer_orders') }}">My Orders</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+
+    <div class="store-banner">{{ shop.shop_name.upper() }}</div>
+
+    <div class="store-container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="store-flash-container">
+                    {% for category, message in messages %}
+                        <div class="flash-box {% if category == 'success' %}flash-success{% else %}flash-error{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="center-block" style="margin-bottom: 25px;">
+            <h2>{{ shop.shop_name }}</h2>
+            <p><strong>Location:</strong> {{ shop.location }}</p>
+            <p><strong>Details:</strong> {{ shop.shop_details or "No details available" }}</p>
+            <p>
+                <strong>Store Rating:</strong>
+                {{ store_rating.avg_rating }} / 5
+                ({{ store_rating.review_count }} reviews)
+            </p>
+        </div>
+
+        <h2 style="margin-bottom: 20px;">Available Products</h2>
+
+        {% if products %}
+            <div class="product-grid-store">
+                {% for product in products %}
+                    <div class="product-card-store">
+                        <h3>{{ product.product_name }}</h3>
+
+                       {% if product.image_url %}
+    <img src="{{ product.image_url }}"
+         alt="{{ product.product_name }}"
+         style="width:100%; max-height:220px; object-fit:cover; border-radius:10px; margin-bottom:12px;">
+{% else %}
+    <div class="no-image-box-store">No Image</div>
+{% endif %}
+                        <p><strong>Price:</strong> ₹{{ product.price }}</p>
+                        <p><strong>Stock:</strong> {{ product.stock }}</p>
+                        <p><strong>Description:</strong> {{ product.description or "No description available" }}</p>
+                        <p>
+                            <strong>Rating:</strong>
+                            {{ product.avg_rating }} / 5
+                            ({{ product.review_count }} reviews)
+                        </p>
+
+                        <div style="margin-top: 15px; margin-bottom: 20px;">
+                            <a href="{{ url_for('product_detail', product_id=product.id) }}" class="store-primary-btn" style="text-decoration:none; display:inline-block;">
+                                View Product
+                            </a>
+                        </div>
+
+                        <div class="center-block" style="margin-top: 15px;">
+                            <h4 style="margin-bottom: 12px;">Write Product Review</h4>
+
+                            {% if product.id in completed_product_ids and product.id not in reviewed_product_ids %}
+                                <form method="POST"
+                                      action="{{ url_for('add_product_review', shop_id=shop.id, product_id=product.id) }}"
+                                      enctype="multipart/form-data">
+
+                                    <label class="qty-label-store">Rating</label>
+                                    <select name="rating" class="location-select-store" required>
+                                        <option value="">Select Rating</option>
+                                        <option value="1">1 - Poor</option>
+                                        <option value="2">2 - Fair</option>
+                                        <option value="3">3 - Good</option>
+                                        <option value="4">4 - Very Good</option>
+                                        <option value="5">5 - Excellent</option>
+                                    </select>
+
+                                    <br><br>
+
+                                    <label class="qty-label-store">Review</label>
+                                    <textarea name="review_text"
+                                              class="comment-box-store"
+                                              placeholder="Write your review"></textarea>
+
+                                    <label class="qty-label-store">Upload Review Image</label>
+                                    <input type="file"
+                                           name="review_image"
+                                           class="location-select-store"
+                                           accept=".png,.jpg,.jpeg,.webp">
+
+                                    <br><br>
+                                    <button type="submit" class="store-secondary-btn">Submit Product Review</button>
+                                </form>
+
+                            {% elif product.id in reviewed_product_ids %}
+                                <p class="empty-text-store">You have already reviewed this product.</p>
+
+                            {% else %}
+                                <p class="empty-text-store">This review will unlock after the order is completed.</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="center-block" style="margin-top: 20px;">
+                            <h4 style="margin-bottom: 12px;">Product Reviews</h4>
+
+                            {% if product.id in product_reviews_map %}
+                                {% for review in product_reviews_map[product.id] %}
+                                    <div class="review-box-store" style="text-align:left; margin-bottom:12px;">
+                                        <p><strong>{{ review.customer_name }}</strong></p>
+                                        <p>Rating: {{ review.rating }} / 5</p>
+                                        <p>{{ review.review_text or "No review text" }}</p>
+                                        <p style="font-size: 13px; color: #666;">{{ review.created_at }}</p>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <p class="empty-text-store">No product reviews yet.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-text-store">No products available in this shop.</p>
+        {% endif %}
+
+        <div class="center-block" style="margin-top: 35px; margin-bottom: 30px;">
+            <h2 style="margin-bottom: 15px;">Write Store Review</h2>
+
+            {% if can_review_store and not already_reviewed_store %}
+                <form method="POST"
+                      action="{{ url_for('add_store_review', shop_id=shop.id) }}"
+                      enctype="multipart/form-data">
+
+                    <label class="qty-label-store">Rating</label>
+                    <select name="rating" class="location-select-store" required>
+                        <option value="">Select Rating</option>
+                        <option value="1">1 - Poor</option>
+                        <option value="2">2 - Fair</option>
+                        <option value="3">3 - Good</option>
+                        <option value="4">4 - Very Good</option>
+                        <option value="5">5 - Excellent</option>
+                    </select>
+
+                    <br><br>
+
+                    <label class="qty-label-store">Review</label>
+                    <textarea name="review_text"
+                              class="comment-box-store"
+                              placeholder="Write your review"></textarea>
+
+                    <label class="qty-label-store">Upload Review Image</label>
+                    <input type="file"
+                           name="review_image"
+                           class="location-select-store"
+                           accept=".png,.jpg,.jpeg,.webp">
+
+                    <br><br>
+                    <button type="submit" class="store-secondary-btn">Submit Store Review</button>
+                </form>
+
+            {% elif already_reviewed_store %}
+                <p class="empty-text-store">You have already reviewed this store.</p>
+
+            {% else %}
+                <p class="empty-text-store">Store review becomes available after at least one completed pickup from this shop.</p>
+            {% endif %}
+        </div>
+
+        <div class="center-block" style="margin-bottom: 40px;">
+            <h2 style="margin-bottom: 15px;">Store Reviews</h2>
+
+            {% if store_reviews %}
+                {% for review in store_reviews %}
+                    <div class="review-box-store" style="text-align:left; margin-bottom:12px;">
+                        <p><strong>{{ review.customer_name }}</strong></p>
+                        <p>Rating: {{ review.rating }} / 5</p>
+                        <p>{{ review.review_text or "No review text" }}</p>
+                        <p style="font-size: 13px; color: #666;">{{ review.created_at }}</p>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty-text-store">No store reviews yet.</p>
+            {% endif %}
+        </div>
+
+    </div>
+
+</body>
+</html>

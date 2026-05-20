@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Orders</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="shop-page-body">
+
+    <div class="promo-bar">
+        <div class="promo-track">
+            <span>Track your pre-orders in real time</span>
+            <span>Search orders by shop name</span>
+            <span>Filter pickup-ready orders easily</span>
+            <span>SHOP_QUEUE order history</span>
+        </div>
+    </div>
+
+    <div class="store-navbar">
+        <div class="store-logo">SHOP_QUEUE</div>
+        <div class="store-nav-links">
+            <a href="{{ url_for('choose_location') }}">Shop More</a>
+            <a href="{{ url_for('public_products') }}">Products</a>
+            <a href="{{ url_for('customer_orders') }}">My Orders</a>
+            <a href="{{ url_for('customer_settings') }}">Settings</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+
+    <div class="store-banner">MY ORDERS</div>
+
+    <div class="store-container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="store-flash-container">
+                    {% for category, message in messages %}
+                        <div class="flash-box {% if category == 'success' %}flash-success{% else %}flash-error{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <form method="GET" action="{{ url_for('customer_orders') }}" class="store-filter-form">
+            <input
+                type="text"
+                name="search"
+                value="{{ search }}"
+                class="store-search-box"
+                placeholder="Search by shop name">
+
+            <select name="status" class="toolbar-select">
+                <option value="">All Status</option>
+                <option value="Pending" {% if status == "Pending" %}selected{% endif %}>Pending</option>
+                <option value="Ready" {% if status == "Ready" %}selected{% endif %}>Ready</option>
+                <option value="Completed" {% if status == "Completed" %}selected{% endif %}>Completed</option>
+                <option value="Cancelled by Customer" {% if status == "Cancelled by Customer" %}selected{% endif %}>Cancelled by Customer</option>
+                <option value="Cancelled by Shopkeeper" {% if status == "Cancelled by Shopkeeper" %}selected{% endif %}>Cancelled by Shopkeeper</option>
+            </select>
+
+            <button type="submit" class="store-primary-btn">Apply</button>
+            <a href="{{ url_for('customer_orders') }}" class="store-secondary-btn" style="text-decoration:none;">Clear</a>
+        </form>
+
+        {% if full_orders %}
+            <div class="order-grid-store">
+                {% for entry in full_orders %}
+                    <div class="order-card-store">
+                        <h3>Order #{{ entry.order.id }}</h3>
+                        <p><strong>Shop:</strong> {{ entry.order.shop_name }}</p>
+
+                        {% if entry.order.status == "Pending" %}
+                            <span class="status-pill status-pending">Pending</span>
+                        {% elif entry.order.status == "Ready" %}
+                            <span class="status-pill status-ready">Ready</span>
+                        {% elif entry.order.status == "Completed" %}
+                            <span class="status-pill status-ready">Completed</span>
+                        {% elif entry.order.status == "Cancelled by Customer" %}
+                            <span class="status-pill status-customer-cancel">Cancelled by Customer</span>
+                        {% else %}
+                            <span class="status-pill status-shop-cancel">Cancelled by Shopkeeper</span>
+                        {% endif %}
+
+                        <p><strong>Comment:</strong> {{ entry.order.comment or "No comment" }}</p>
+                        <p><strong>Time:</strong> {{ entry.order.created_at }}</p>
+
+                        <br>
+                        <p><strong>Items:</strong></p>
+                        <ul>
+                            {% for item in entry.order_items %}
+                                <li>{{ item.product_name }} - {{ item.quantity }}</li>
+                            {% endfor %}
+                        </ul>
+
+                        {% if entry.order.status == "Pending" %}
+                            <form method="POST" action="{{ url_for('cancel_order', order_id=entry.order.id) }}">
+                                <button type="submit" class="store-danger-btn">Cancel Order</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-text-store">No orders found for this filter.</p>
+        {% endif %}
+    </div>
+
+</body>
+</html>

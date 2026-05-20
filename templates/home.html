@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SHOP_QUEUE</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-page-body"></body>
+
+    <div class="auth-wrapper">
+        <div class="auth-tabs">
+            <button class="auth-tab {% if active_tab == 'customer_login' %}active{% endif %}" onclick="showTab('customer_login')">Customer Login</button>
+            <button class="auth-tab {% if active_tab == 'customer_register' %}active{% endif %}" onclick="showTab('customer_register')">Customer Register</button>
+            <button class="auth-tab {% if active_tab == 'shopkeeper_login' %}active{% endif %}" onclick="showTab('shopkeeper_login')">Shopkeeper Login</button>
+            <button class="auth-tab {% if active_tab == 'shopkeeper_register' %}active{% endif %}" onclick="showTab('shopkeeper_register')">Shopkeeper Register</button>
+        </div>
+
+        <div class="auth-content">
+            <h1 class="auth-title">SHOP_QUEUE</h1>
+            <p class="auth-subtitle">Smart Pre-Order Management for Customers and Shopkeepers</p>
+
+            {% if message %}
+                <div class="auth-message">{{ message }}</div>
+            {% endif %}
+
+            <!-- CUSTOMER LOGIN -->
+            <div id="customer_login" class="tab-content">
+                <h2 class="mini-title">Customer Login</h2>
+                <form method="POST" action="{{ url_for('customer_login') }}">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="Enter your name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="text" name="phone_number" class="form-control" placeholder="Enter your phone number" required>
+                    </div>
+
+                    <button type="submit" class="auth-button">Log In</button>
+                </form>
+            </div>
+
+            <!-- CUSTOMER REGISTER -->
+            <div id="customer_register" class="tab-content">
+                <h2 class="mini-title">Customer Register</h2>
+                <form method="POST" action="{{ url_for('customer_register') }}">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="Enter your name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="text" name="phone_number" class="form-control" placeholder="Enter your phone number" required>
+                    </div>
+
+                    <button type="submit" class="auth-button">Register</button>
+                </form>
+            </div>
+
+            <!-- SHOPKEEPER LOGIN -->
+            <div id="shopkeeper_login" class="tab-content">
+                <h2 class="mini-title">Shopkeeper Login</h2>
+                <form method="POST" action="{{ url_for('shopkeeper_login') }}">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" name="username" class="form-control" placeholder="Enter username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="Enter password" required>
+                    </div>
+
+                    <button type="submit" class="auth-button">Log In</button>
+                </form>
+            </div>
+
+            <!-- SHOPKEEPER REGISTER -->
+            <div id="shopkeeper_register" class="tab-content">
+                <h2 class="mini-title">Shopkeeper Register</h2>
+                <form method="POST" action="{{ url_for('shopkeeper_register') }}">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" name="username" class="form-control" placeholder="Choose a username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="Enter password" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Shop Name</label>
+                        <input type="text" name="shop_name" class="form-control" placeholder="Enter shop name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Shop Details</label>
+                        <textarea name="shop_details" class="form-control" placeholder="Enter shop details" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Location</label>
+                        <select name="location" class="form-control" required>
+                            <option value="">Select Location</option>
+                            <option value="Mysore">Mysore</option>
+                            <option value="Bangalore">Bangalore</option>
+                            <option value="Mangalore">Mangalore</option>
+                            <option value="Hassan">Hassan</option>
+                            <option value="Kodagu">Kodagu</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="auth-button">Register</button>
+                </form>
+            </div>
+
+            <div class="auth-links">
+                <a href="{{ url_for('public_products') }}">Browse Public Products</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabId) {
+            const tabs = document.querySelectorAll(".tab-content");
+            tabs.forEach(tab => tab.style.display = "none");
+
+            document.getElementById(tabId).style.display = "block";
+
+            const buttons = document.querySelectorAll(".auth-tab");
+            buttons.forEach(btn => btn.classList.remove("active"));
+
+            if (tabId === "customer_login") {
+                buttons[0].classList.add("active");
+            } else if (tabId === "customer_register") {
+                buttons[1].classList.add("active");
+            } else if (tabId === "shopkeeper_login") {
+                buttons[2].classList.add("active");
+            } else if (tabId === "shopkeeper_register") {
+                buttons[3].classList.add("active");
+            }
+        }
+
+        window.onload = function() {
+            showTab("{{ active_tab }}");
+        };
+    </script>
+
+</body>
+</html>

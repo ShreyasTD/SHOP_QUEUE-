@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shopkeeper Settings</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="shop-page-body">
+
+    <div class="promo-bar">
+        <div class="promo-track">
+            <span>Manage your shop settings</span>
+            <span>Update your shop name anytime</span>
+            <span>Delete your shop account if needed</span>
+            <span>SHOP_QUEUE shopkeeper settings</span>
+        </div>
+    </div>
+
+    <div class="store-navbar">
+        <div class="store-logo">SHOP_QUEUE</div>
+        <div class="store-nav-links">
+            <a href="{{ url_for('shopkeeper_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('shopkeeper_orders') }}">Orders</a>
+            <a href="{{ url_for('shopkeeper_reviews') }}">Reviews</a>
+            <a href="{{ url_for('shopkeeper_analytics') }}">Analytics</a>
+            <a href="{{ url_for('shopkeeper_settings') }}">Settings</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+
+    <div class="store-banner">SHOPKEEPER SETTINGS</div>
+
+    <div class="store-container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="store-flash-container">
+                    {% for category, message in messages %}
+                        <div class="flash-box {% if category == 'success' %}flash-success{% else %}flash-error{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="center-block" style="margin-bottom: 25px;">
+            <h2 style="margin-bottom: 15px;">Shop Information</h2>
+            <p><strong>Username:</strong> {{ shopkeeper.username }}</p>
+            <p><strong>Current Shop Name:</strong> {{ shopkeeper.shop_name }}</p>
+            <p><strong>Location:</strong> {{ shopkeeper.location }}</p>
+            <p><strong>Shop Details:</strong> {{ shopkeeper.shop_details or "No details available" }}</p>
+        </div>
+
+        <div class="center-block" style="margin-bottom: 25px;">
+            <h2 style="margin-bottom: 15px;">Update Shop Name</h2>
+
+            <form method="POST" action="{{ url_for('update_shop_name') }}">
+                <label class="qty-label-store">New Shop Name</label>
+                <input
+                    type="text"
+                    name="shop_name"
+                    class="store-search-box"
+                    value="{{ shopkeeper.shop_name }}"
+                    placeholder="Enter new shop name"
+                    required>
+
+                <br><br>
+                <button type="submit" class="store-primary-btn">Update Shop Name</button>
+            </form>
+        </div>
+
+        <div class="center-block" style="margin-bottom: 30px;">
+            <h2 style="margin-bottom: 15px; color: #c62828;">Danger Zone</h2>
+            <p style="margin-bottom: 18px;">
+                Deleting your shopkeeper account will remove your shop, products, shop orders, and reviews linked to your shop.
+            </p>
+
+            <form method="POST"
+                  action="{{ url_for('delete_shopkeeper_account') }}"
+                  onsubmit="return confirm('Are you sure you want to delete your shopkeeper account? This cannot be undone.');">
+                <button type="submit" class="store-danger-btn">Delete Shopkeeper Account</button>
+            </form>
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Choose Location</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="shop-page-body">
+
+    <div class="promo-bar">
+        <div class="promo-track">
+            <span>Fast pickup for your pre-orders</span>
+            <span>Order from your nearby stores</span>
+            <span>Track status in real time</span>
+            <span>Shop smarter with SHOP_QUEUE</span>
+        </div>
+    </div>
+
+    <div class="store-navbar">
+        <div class="store-logo">SHOP_QUEUE</div>
+        <div class="store-nav-links">
+            <a href="{{ url_for('public_products') }}">Products</a>
+            <a href="{{ url_for('customer_orders') }}">My Orders</a>
+            <a href="{{ url_for('customer_settings') }}">Settings</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+
+    <div class="store-banner">CHOOSE LOCATION</div>
+
+    <div class="store-container">
+        <p class="section-subtitle">Select your area to view shops available near you.</p>
+
+        <div class="center-block">
+            <form method="POST">
+                <label class="qty-label-store">Select Location</label>
+                <select name="location" class="location-select-store" required>
+                    <option value="">Select Location</option>
+                    <option value="Mysore">Mysore</option>
+                    <option value="Bangalore">Bangalore</option>
+                    <option value="Mangalore">Mangalore</option>
+                    <option value="Hassan">Hassan</option>
+                    <option value="Kodagu">Kodagu</option>
+                </select>
+
+                <br><br>
+                <button type="submit" class="store-primary-btn">View Shops</button>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

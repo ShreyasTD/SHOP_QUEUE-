@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Cart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="shop-page-body">
+
+    <div class="promo-bar">
+        <div class="promo-track">
+            <span>Review your cart before preorder</span>
+            <span>Remove items anytime</span>
+            <span>Place preorder from one shop at a time</span>
+            <span>SHOP_QUEUE cart</span>
+        </div>
+    </div>
+
+    <div class="store-navbar">
+        <div class="store-logo">SHOP_QUEUE</div>
+        <div class="store-nav-links">
+            <a href="{{ url_for('shop_list') }}">Shops</a>
+            <a href="{{ url_for('customer_orders') }}">My Orders</a>
+            <a href="{{ url_for('customer_settings') }}">Settings</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+
+    <div class="store-banner">MY CART</div>
+
+    <div class="store-container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="store-flash-container">
+                    {% for category, message in messages %}
+                        <div class="flash-box {% if category == 'success' %}flash-success{% else %}flash-error{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% if cart_items %}
+            {% if shop %}
+                <p class="section-subtitle">Shop: {{ shop.shop_name }} | {{ shop.location }}</p>
+            {% endif %}
+
+            <div class="cart-grid">
+                {% for entry in cart_items %}
+                    <div class="cart-card">
+                        {% if entry.product.image_url %}
+                            <img src="{{ entry.product.image_url }}" alt="Product Image" class="cart-image">
+                        {% else %}
+                            <div class="no-image-box-store">No Image</div>
+                        {% endif %}
+
+                        <h3>{{ entry.product.product_name }}</h3>
+                        <p><strong>Price:</strong> ₹{{ entry.product.price }}</p>
+                        <p><strong>Quantity:</strong> {{ entry.quantity }}</p>
+                        <p><strong>Subtotal:</strong> ₹{{ entry.subtotal }}</p>
+
+                        <form method="POST" action="{{ url_for('remove_from_cart', product_id=entry.product.id) }}">
+                            <button type="submit" class="store-danger-btn">Remove</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="center-block" style="margin-top: 30px;">
+                <h2 style="margin-bottom: 15px;">Order Summary</h2>
+                <p><strong>Total Amount:</strong> ₹{{ total_amount }}</p>
+
+                <form method="POST" action="{{ url_for('place_cart_order') }}" style="margin-top: 20px;">
+                    <label class="qty-label-store">Order Comment</label>
+                    <textarea name="comment" class="comment-box-store" placeholder="Enter any special request or note"></textarea>
+
+                    <button type="submit" class="store-primary-btn">Place Preorder</button>
+                </form>
+
+                <br>
+
+                <form method="POST" action="{{ url_for('clear_cart') }}">
+                    <button type="submit" class="store-warning-btn">Clear Cart</button>
+                </form>
+            </div>
+        {% else %}
+            <p class="empty-text-store">Your cart is empty.</p>
+        {% endif %}
+
+        <div class="bottom-links-store">
+            <a href="{{ url_for('shop_list') }}">Continue Shopping</a>
+        </div>
+    </div>
+
+</body>
+</html>

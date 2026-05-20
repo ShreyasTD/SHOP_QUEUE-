@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shops</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="shop-page-body">
+
+    <div class="promo-bar">
+        <div class="promo-track">
+            <span>Fast pickup for your pre-orders</span>
+            <span>Discover local stores near you</span>
+            <span>Shop by location</span>
+            <span>Easy order tracking</span>
+        </div>
+    </div>
+
+    <div class="store-navbar">
+        <div class="store-logo">SHOP_QUEUE</div>
+        <div class="store-nav-links">
+            <a href="{{ url_for('choose_location') }}">Location</a>
+            <a href="{{ url_for('customer_orders') }}">My Orders</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+
+    <div class="store-banner">SHOP LIST</div>
+
+    <div class="store-container">
+        <form method="GET" action="{{ url_for('shop_list') }}" class="store-filter-form">
+            <input
+                type="text"
+                name="search"
+                value="{{ search }}"
+                class="store-search-box"
+                placeholder="Search shop name">
+
+            <select name="location" class="toolbar-select">
+                <option value="">All Locations</option>
+                <option value="Mysore" {% if location == "Mysore" %}selected{% endif %}>Mysore</option>
+                <option value="Bangalore" {% if location == "Bangalore" %}selected{% endif %}>Bangalore</option>
+                <option value="Mangalore" {% if location == "Mangalore" %}selected{% endif %}>Mangalore</option>
+                <option value="Hassan" {% if location == "Hassan" %}selected{% endif %}>Hassan</option>
+                <option value="Kodagu" {% if location == "Kodagu" %}selected{% endif %}>Kodagu</option>
+            </select>
+
+            <button type="submit" class="store-primary-btn">Apply</button>
+            <a href="{{ url_for('shop_list') }}" class="store-secondary-btn">Clear</a>
+        </form>
+
+        <div class="store-toolbar">
+            <button class="toolbar-btn">Shops in {{ location if location else "All Locations" }}</button>
+            <select class="toolbar-select">
+                <option>Available Shops</option>
+            </select>
+        </div>
+
+        {% if shops %}
+            <div class="shop-grid-modern">
+                {% for shop in shops %}
+                    <div class="shop-card-modern">
+                        <h3>{{ shop.shop_name }}</h3>
+                        <p><strong>Details:</strong> {{ shop.shop_details }}</p>
+                        <p><strong>Location:</strong> {{ shop.location }}</p>
+
+                        <a href="{{ url_for('view_shop_products', shop_id=shop.id) }}" class="store-secondary-btn">
+                            View Products
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-text-store">No shops found for this search/filter.</p>
+        {% endif %}
+
+        <div class="bottom-links-store">
+            <a href="{{ url_for('choose_location') }}">Back to Location</a>
+        </div>
+    </div>
+
+</body>
+</html>

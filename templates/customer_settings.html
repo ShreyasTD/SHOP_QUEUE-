@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customer Settings</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="shop-page-body">
+
+    <div class="promo-bar">
+        <div class="promo-track">
+            <span>Manage your customer account</span>
+            <span>Review your account details</span>
+            <span>Delete account when needed</span>
+            <span>SHOP_QUEUE customer settings</span>
+        </div>
+    </div>
+
+    <div class="store-navbar">
+        <div class="store-logo">SHOP_QUEUE</div>
+        <div class="store-nav-links">
+            <a href="{{ url_for('choose_location') }}">Shops</a>
+            <a href="{{ url_for('customer_orders') }}">My Orders</a>
+            <a href="{{ url_for('customer_settings') }}">Settings</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+
+    <div class="store-banner">CUSTOMER SETTINGS</div>
+
+    <div class="store-container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="store-flash-container">
+                    {% for category, message in messages %}
+                        <div class="flash-box {% if category == 'success' %}flash-success{% else %}flash-error{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="center-block" style="margin-bottom: 25px;">
+            <h2 style="margin-bottom: 15px;">Account Information</h2>
+            <p><strong>Name:</strong> {{ customer.name }}</p>
+            <p><strong>Phone Number:</strong> {{ customer.phone_number }}</p>
+        </div>
+
+        <div class="center-block" style="margin-bottom: 30px;">
+            <h2 style="margin-bottom: 15px; color: #c62828;">Danger Zone</h2>
+            <p style="margin-bottom: 18px;">
+                Deleting your account will remove your customer profile, your orders, and your reviews.
+            </p>
+
+            <form method="POST"
+                  action="{{ url_for('delete_customer_account') }}"
+                  onsubmit="return confirm('Are you sure you want to delete your customer account? This cannot be undone.');">
+                <button type="submit" class="store-danger-btn">Delete Customer Account</button>
+            </form>
+        </div>
+
+    </div>
+
+</body>
+</html>

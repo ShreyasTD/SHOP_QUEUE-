@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shopkeeper Orders</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="shop-page-body">
+
+    <div class="promo-bar">
+        <div class="promo-track">
+            <span>Manage customer pre-orders faster</span>
+            <span>Filter pending and ready orders easily</span>
+            <span>Search orders by customer name</span>
+            <span>Keep pickups organized</span>
+        </div>
+    </div>
+
+    <div class="store-navbar">
+        <div class="store-logo">SHOP_QUEUE</div>
+        <div class="store-nav-links">
+            <a href="{{ url_for('shopkeeper_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('shopkeeper_orders') }}">Orders</a>
+            <a href="{{ url_for('shopkeeper_reviews') }}">Reviews</a>
+            <a href="{{ url_for('shopkeeper_analytics') }}">Analytics</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+
+    <div class="store-banner">{{ shop_name.upper() }} ORDERS</div>
+
+    <div class="store-container">
+
+        <form method="GET" action="{{ url_for('shopkeeper_orders') }}" class="store-filter-form">
+            <input
+                type="text"
+                name="search"
+                value="{{ search }}"
+                class="store-search-box"
+                placeholder="Search by customer name">
+
+            <select name="status" class="toolbar-select">
+                <option value="">All Status</option>
+                <option value="Pending" {% if status == "Pending" %}selected{% endif %}>Pending</option>
+                <option value="Ready" {% if status == "Ready" %}selected{% endif %}>Ready</option>
+                <option value="Completed" {% if status == "Completed" %}selected{% endif %}>Completed</option>
+                <option value="Cancelled by Customer" {% if status == "Cancelled by Customer" %}selected{% endif %}>Cancelled by Customer</option>
+                <option value="Cancelled by Shopkeeper" {% if status == "Cancelled by Shopkeeper" %}selected{% endif %}>Cancelled by Shopkeeper</option>
+            </select>
+
+            <button type="submit" class="store-primary-btn">Apply</button>
+            <a href="{{ url_for('shopkeeper_orders') }}" class="store-secondary-btn" style="text-decoration:none;">Clear</a>
+        </form>
+
+        {% if full_orders %}
+            <div class="order-grid-store">
+                {% for entry in full_orders %}
+                    <div class="order-card-store">
+                        <h3>Order #{{ entry.order.id }}</h3>
+                        <p><strong>Customer:</strong> {{ entry.order.customer_name }}</p>
+
+                        {% if entry.order.status == "Pending" %}
+                            <span class="status-pill status-pending">Pending</span>
+                        {% elif entry.order.status == "Ready" %}
+                            <span class="status-pill status-ready">Ready</span>
+                        {% elif entry.order.status == "Completed" %}
+                            <span class="status-pill status-ready">Completed</span>
+                        {% elif entry.order.status == "Cancelled by Customer" %}
+                            <span class="status-pill status-customer-cancel">Cancelled by Customer</span>
+                        {% else %}
+                            <span class="status-pill status-shop-cancel">Cancelled by Shopkeeper</span>
+                        {% endif %}
+
+                        <p><strong>Comment:</strong> {{ entry.order.comment }}</p>
+                        <p><strong>Time:</strong> {{ entry.order.created_at }}</p>
+
+                        <br>
+                        <p><strong>Items:</strong></p>
+                        <ul>
+                            {% for item in entry.order_items %}
+                                <li>{{ item.product_name }} - {{ item.quantity }}</li>
+                            {% endfor %}
+                        </ul>
+
+                        {% if entry.order.status == "Pending" %}
+    <div class="admin-actions">
+        <form method="POST" action="{{ url_for('update_order_status', order_id=entry.order.id) }}" class="inline-form">
+            <input type="hidden" name="status" value="Ready">
+            <button type="submit" class="store-secondary-btn">Mark Ready</button>
+        </form>
+
+        <form method="POST" action="{{ url_for('update_order_status', order_id=entry.order.id) }}" class="inline-form">
+            <input type="hidden" name="status" value="Cancelled by Shopkeeper">
+            <button type="submit" class="store-danger-btn">Cancel Order</button>
+        </form>
+    </div>
+
+{% elif entry.order.status == "Ready" %}
+    <div class="admin-actions">
+        <form method="POST" action="{{ url_for('update_order_status', order_id=entry.order.id) }}" class="inline-form">
+            <input type="hidden" name="status" value="Completed">
+            <button type="submit" class="store-primary-btn">Mark Completed</button>
+        </form>
+    </div>
+{% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-text-store">No customer orders found for this filter.</p>
+        {% endif %}
+    </div>
+
+</body>
+</html>

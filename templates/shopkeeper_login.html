@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shopkeeper Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="auth-wrapper">
+        <div class="auth-tabs">
+            <a href="{{ url_for('customer_login') }}" class="auth-tab">Customer Login</a>
+            <a href="{{ url_for('customer_register') }}" class="auth-tab">Customer Register</a>
+            <a href="{{ url_for('shopkeeper_login') }}" class="auth-tab active">Shopkeeper Login</a>
+            <a href="{{ url_for('shopkeeper_register') }}" class="auth-tab">Shopkeeper Register</a>
+        </div>
+
+        <div class="auth-content">
+            <h1 class="auth-title">Shopkeeper Login</h1>
+            <p class="auth-subtitle">Login to manage products, view customer orders, and update order status.</p>
+
+            <form method="POST">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username" class="form-control" placeholder="Enter username" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" class="form-control" placeholder="Enter password" required>
+                </div>
+
+                <button type="submit" class="auth-button">Log In</button>
+            </form>
+
+            {% if message %}
+                <div class="auth-message">{{ message }}</div>
+            {% endif %}
+
+            <div class="auth-links">
+                <a href="{{ url_for('home') }}">Back to Home</a>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

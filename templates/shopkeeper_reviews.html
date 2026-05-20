@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shopkeeper Reviews</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="shop-page-body">
+
+    <div class="promo-bar">
+        <div class="promo-track">
+            <span>Track what customers think about your shop</span>
+            <span>Read product and store feedback</span>
+            <span>Use reviews to improve sales</span>
+            <span>SHOP_QUEUE review management</span>
+        </div>
+    </div>
+
+    <div class="store-navbar">
+        <div class="store-logo">SHOP_QUEUE</div>
+        <div class="store-nav-links">
+            <a href="{{ url_for('shopkeeper_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('shopkeeper_orders') }}">Orders</a>
+            <a href="{{ url_for('shopkeeper_reviews') }}">Reviews</a>
+            <a href="{{ url_for('shopkeeper_analytics') }}">Analytics</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+
+    <div class="store-banner">{{ shop_name.upper() }} REVIEWS</div>
+
+    <div class="store-container">
+        <h2 style="margin-bottom: 20px;">Store Reviews</h2>
+
+        {% if store_reviews %}
+            <div class="review-grid" style="margin-bottom: 40px;">
+                {% for review in store_reviews %}
+                    <div class="review-card">
+                        <p><strong>{{ review.customer_name }}</strong> — {{ review.rating }}/5</p>
+                        <p>{{ review.review_text }}</p>
+
+                        {% if review.image_path %}
+                            <img src="{{ url_for('static', filename=review.image_path) }}" alt="Store Review Image" class="review-image">
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-text-store">No store reviews yet.</p>
+        {% endif %}
+
+        <h2 style="margin-bottom: 20px;">Product Reviews</h2>
+
+        {% if product_reviews %}
+            <div class="review-grid">
+                {% for review in product_reviews %}
+                    <div class="review-card">
+                        <p><strong>Product:</strong> {{ review.product_name }}</p>
+                        <p><strong>{{ review.customer_name }}</strong> — {{ review.rating }}/5</p>
+                        <p>{{ review.review_text }}</p>
+
+                        {% if review.image_path %}
+                            <img src="{{ url_for('static', filename=review.image_path) }}" alt="Product Review Image" class="review-image">
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-text-store">No product reviews yet.</p>
+        {% endif %}
+    </div>
+
+</body>
+</html>
